@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Christmas Surprise</title>
+  <style>
+    :root {
+      --bg-top: #dceeff;
+      --bg-bottom: #ffe6eb;
+      --paper: #fffaf7;
+      --ink: #2b2329;
+      --pastel-red: #ff8fa3;
+      --shiny-red: #d91e36;
+      --winter-blue: #6ea8dc;
+      --gold: #f4c95d;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Trebuchet MS", system-ui, sans-serif;
+      color: var(--ink);
+      background: linear-gradient(160deg, var(--bg-top), #f7eef5 52%, var(--bg-bottom));
+      display: grid;
+      place-items: center;
+      padding: 16px;
+      overflow-x: hidden;
+    }
+    .snow {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background-image:
+        radial-gradient(circle, rgba(255,255,255,0.9) 2px, transparent 3px),
+        radial-gradient(circle, rgba(255,255,255,0.65) 1.5px, transparent 2.5px);
+      background-size: 120px 120px, 80px 80px;
+      background-position: 0 0, 40px 60px;
+      animation: snowMove 14s linear infinite;
+      z-index: 0;
+    }
+    @keyframes snowMove {
+      from { transform: translateY(-40px); }
+      to { transform: translateY(80px); }
+    }
+    .board {
+      position: relative;
+      z-index: 1;
+      width: min(740px, 100%);
+      min-height: 500px;
+      background: var(--paper);
+      border: 8px solid #fff;
+      outline: 3px dashed var(--pastel-red);
+      border-radius: 22px;
+      box-shadow: 0 20px 50px rgba(120, 35, 55, 0.16);
+      padding: 24px 20px 28px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 14px;
+    }
+    .topbar {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+    .pill {
+      border: 1.5px solid #ffd1da;
+      background: linear-gradient(135deg, #fff, #ffe9ee);
+      color: var(--shiny-red);
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .screen { display: none; width: 100%; animation: pop 0.35s ease; }
+    .screen.active { display: flex; flex-direction: column; align-items: center; gap: 14px; }
+    @keyframes pop {
+      from { opacity: 0; transform: translateY(8px) scale(0.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .shiny-title {
+      margin: 0;
+      font-size: clamp(1.6rem, 4vw, 2.3rem);
+      background: linear-gradient(90deg, var(--shiny-red), #ff5c77, var(--winter-blue));
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    .btn {
+      border: none;
+      border-radius: 999px;
+      padding: 12px 24px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      color: #fff;
+      background: linear-gradient(135deg, var(--shiny-red), var(--pastel-red));
+      box-shadow: 0 8px 20px rgba(217, 30, 54, 0.28);
+      transition: transform 0.15s ease;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn.blue {
+      background: linear-gradient(135deg, var(--winter-blue), #9bc6ec);
+      box-shadow: 0 8px 18px rgba(110, 168, 220, 0.3);
+    }
+    .btn.ghost {
+      background: #eef4fb;
+      color: #35506b;
+      box-shadow: none;
+    }
+    .row { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
+    .lock-box {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-top: 6px;
+    }
+    .lock-box input {
+      padding: 11px 16px;
+      border-radius: 999px;
+      border: 2px solid #f2b8c4;
+      background: #fff;
+      font-size: 1rem;
+      text-align: center;
+      width: 210px;
+      outline: none;
+    }
+    .hint { font-size: 0.85rem; color: #7a5c66; min-height: 20px; }
+    .polaroid {
+      background: #fff;
+      padding: 10px 10px 24px;
+      border-radius: 10px;
+      border: 1px solid #f1dce2;
+      box-shadow: 0 10px 24px rgba(43, 35, 41, 0.12);
+      width: min(260px, 82vw);
+    }
+    .polaroid .cap { margin-top: 8px; font-size: 0.9rem; color: #5b4650; font-weight: 600; }
+    .gifts {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 12px;
+      width: 100%;
+      max-width: 560px;
+    }
+    .gift {
+      background: #fff;
+      border: 2px solid #ffd6df;
+      border-radius: 16px;
+      padding: 18px 12px;
+      cursor: pointer;
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+    .gift:hover { transform: translateY(-4px); border-color: var(--winter-blue); }
+    .letter {
+      width: 100%;
+      max-width: 560px;
+      background: #fffdfd;
+      border: 2px solid #f7cbd4;
+      border-radius: 16px;
+      padding: 20px;
+      text-align: left;
+      line-height: 1.68;
+      box-shadow: inset 0 0 0 4px #fff6f8;
+    }
+    .note-chip {
+      width: 100%;
+      max-width: 520px;
+      background: linear-gradient(135deg, #eef6ff, #fff0f4);
+      border: 1.5px dashed var(--winter-blue);
+      border-radius: 14px;
+      padding: 14px 16px;
+      font-size: 0.98rem;
+      font-weight: 600;
+    }
+    .collage {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(120px, 1fr));
+      gap: 10px;
+      width: 100%;
+      max-width: 520px;
+    }
+    .tile {
+      background: #fff;
+      border: 2px solid #dcebf8;
+      border-radius: 14px;
+      padding: 10px;
+      box-shadow: 0 6px 16px rgba(0,0,0,0.06);
+    }
+    .tile p { margin: 6px 0 0; font-size: 0.85rem; color: #55464e; }
+  </style>
+</head>
+<body>
+  <div class="snow"></div>
+
+  <main class="board">
+    <div class="topbar">
+      <span class="pill" id="tagBadge">🎄 Christmas Edition</span>
+      <button class="pill" id="musicBtn" onclick="toggleMusic()">🎵 Music: Off</button>
+    </div>
+
+    <!-- 0. Passcode Lock -->
+    <section class="screen active" id="s0">
+      <div style="font-size:2rem;">🔐✨</div>
+      <h1 class="shiny-title" id="lockTitle">A Little Secret For You</h1>
+      <p style="margin:0;color:#68535c;">Enter our passcode to unlock your Christmas surprise</p>
+      <div class="lock-box">
+        <input id="passInput" type="password" placeholder="Type passcode..." autocomplete="off" />
+        <button class="btn" onclick="unlock()">Unlock</button>
+      </div>
+      <div class="hint" id="lockHint"></div>
+    </section>
+
+    <!-- 1. Entry -->
+    <section class="screen" id="s1">
+      <div style="font-size:1.7rem;">❄️❤️🎄</div>
+      <h1 class="shiny-title" id="heroTitle">Merry Christmas</h1>
+      <div class="polaroid">
+        <svg viewBox="0 0 240 160" width="100%" aria-label="Illustrated winter scene">
+          <rect width="240" height="160" rx="8" fill="#e6f2ff"/>
+          <circle cx="195" cy="40" r="18" fill="#fff3c4"/>
+          <path d="M0 128 Q60 108 120 126 T240 120 L240 160 L0 160 Z" fill="#fff"/>
+          <polygon points="75,45 45,125 105,125" fill="#2e8b57"/>
+          <circle cx="75" cy="78" r="5" fill="#d91e36"/>
+          <circle cx="62" cy="102" r="5" fill="#f4c95d"/>
+          <circle cx="88" cy="108" r="5" fill="#ff8fa3"/>
+          <rect x="132" y="92" width="44" height="36" rx="5" fill="#d91e36"/>
+          <rect x="150" y="92" width="8" height="36" fill="#f4c95d"/>
+          <rect x="132" y="106" width="44" height="8" fill="#f4c95d"/>
+        </svg>
+        <div class="cap" id="heroCap">Warm cocoa, soft lights & you</div>
+      </div>
+      <button class="btn" onclick="go('s2')">Click Surprise</button>
+    </section>
+
+    <!-- 2. YES / NO -->
+    <section class="screen" id="s2">
+      <h2 style="margin:0;">Ready for your Christmas surprises?</h2>
+      <div class="row">
+        <button class="btn" onclick="go('s3')">YES</button>
+        <button class="btn ghost" id="noBtn" onmouseover="dodgeNo()" onclick="dodgeNo()">NO</button>
+      </div>
+    </section>
+
+    <!-- 3. Choose Gift -->
+    <section class="screen" id="s3">
+      <h2 style="margin:0;">Pick One 🎁</h2>
+      <div class="gifts">
+        <div class="gift" onclick="go('s4')">💌<br><strong>1. Love Letter</strong></div>
+        <div class="gift" onclick="go('s5')">🧸<br><strong>2. Smile Notes</strong></div>
+        <div class="gift" onclick="go('s6')">❄️<br><strong>3. Memory Cards</strong></div>
+      </div>
+    </section>
+
+    <!-- 4. Romantic Letter -->
+    <section class="screen" id="s4">
+      <div class="letter">
+        <h3 style="margin-top:0;color:var(--shiny-red);" id="letterGreeting">Hey love,</h3>
+        <p id="letterBody"></p>
+        <p style="margin-bottom:0;font-weight:700;" id="letterSign"></p>
+      </div>
+      <div class="row">
+        <button class="btn ghost" onclick="go('s3')">Gifts</button>
+        <button class="btn blue" onclick="go('s5')">Smile Notes</button>
+      </div>
+    </section>
+
+    <!-- 5. Small Smile Notes -->
+    <section class="screen" id="s5">
+      <h2 style="margin:0;">Little Things That Make Me Smile</h2>
+      <div class="note-chip" id="noteText"></div>
+      <div class="row">
+        <button class="btn" onclick="nextNote()">Next Note ✨</button>
+        <button class="btn ghost" onclick="go('s6')">Memory Cards</button>
+      </div>
+    </section>
+
+    <!-- 6. Illustrated Collage -->
+    <section class="screen" id="s6">
+      <h2 style="margin:0;">Our Winter Scrapbook</h2>
+      <div class="collage" id="collageGrid"></div>
+      <div class="row">
+        <button class="btn ghost" onclick="go('s3')">Gifts</button>
+        <button class="btn" onclick="go('s1')">Replay</button>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // =========================================================
+    // BUYER CUSTOMIZATION ZONE (Har order ke liye sirf yahan edit karein)
+    // =========================================================
+    const CONFIG = {
+      passcode: "25dec",                 // Buyer ke hisaab se badlein (lowercase match)
+      passcodeHint: "Hint: Our favorite winter date or word",
+      badgeText: "🎄 Christmas Edition",
+      boyfriendName: "Aarav",
+      heroCaption: "My favorite view this winter",
+      letterGreeting: "Hey love,",
+      letterBody:
+        "You don't need grand plans to make a day feel special—just your voice, your calm energy, and the way you listen makes everything lighter. Thank you for standing by me through busy days and quiet nights. Merry Christmas, my favorite person.",
+      letterSign: "Always yours, ❤️",
+      smileNotes: [
+        "The sleepy voice notes you send when you're already half-asleep.",
+        "How seriously you debate food orders and still share the best bite.",
+        "That one look you give when you're trying not to laugh.",
+        "Knowing I have a safe place to land whenever the week gets heavy."
+      ],
+      cards: [
+        { emoji: "☕", label: "Late night chai & talks" },
+        { emoji: "🎧", label: "Shared playlists" },
+        { emoji: "🧣", label: "Winter walks" },
+        { emoji: "✨", label: "Next year's plans" }
+      ]
+    };
+    // =========================================================
+
+    document.getElementById("tagBadge").textContent = CONFIG.badgeText;
+    document.getElementById("lockHint").textContent = CONFIG.passcodeHint;
+    document.getElementById("heroTitle").textContent = `Merry Christmas, ${CONFIG.boyfriendName}`;
+    document.getElementById("heroCap").textContent = CONFIG.heroCaption;
+    document.getElementById("letterGreeting").textContent = CONFIG.letterGreeting;
+    document.getElementById("letterBody").textContent = CONFIG.letterBody;
+    document.getElementById("letterSign").textContent = CONFIG.letterSign;
+
+    let noteIdx = 0;
+    const noteEl = document.getElementById("noteText");
+    function renderNote() { noteEl.textContent = CONFIG.smileNotes[noteIdx]; }
+    function nextNote() {
+      noteIdx = (noteIdx + 1) % CONFIG.smileNotes.length;
+      renderNote();
+    }
+    renderNote();
+
+    const collageEl = document.getElementById("collageGrid");
+    CONFIG.cards.forEach(c => {
+      const div = document.createElement("div");
+      div.className = "tile";
+      div.innerHTML = `<div style="font-size:2rem;">${c.emoji}</div><p>${c.label}</p>`;
+      collageEl.appendChild(div);
+    });
+
+    function go(id) {
+      document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+      document.getElementById(id).classList.add("active");
+    }
+
+    function unlock() {
+      const val = document.getElementById("passInput").value.trim().toLowerCase();
+      const hint = document.getElementById("lockHint");
+      if (val === CONFIG.passcode.toLowerCase()) {
+        go("s1");
+      } else {
+        hint.textContent = "Not quite — try again! (" + CONFIG.passcodeHint + ")";
+      }
+    }
+
+    function dodgeNo() {
+      const btn = document.getElementById("noBtn");
+      const x = (Math.random() - 0.5) * 180;
+      const y = (Math.random() - 0.5) * 80;
+      btn.style.transform = `translate(${x}px, ${y}px)`;
+    }
+
+    // Soft romantic Christmas chime loop (no external MP3 needed)
+    let audioCtx = null, timer = null, playing = false;
+    const notes = [523.25, 659.25, 783.99, 659.25, 587.33, 698.46, 880.0, 698.46];
+    let step = 0;
+
+    function playChime() {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = "sine";
+      osc.frequency.value = notes[step % notes.length];
+      gain.gain.setValueAtTime(0.001, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.04, audioCtx.currentTime + 0.08);
+      gain.gain.exponentialRampToValueAtTime(0.0008, audioCtx.currentTime + 0.9);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + 0.95);
+      step++;
+    }
+
+    function toggleMusic() {
+      const btn = document.getElementById("musicBtn");
+      if (!playing) {
+        playing = true;
+        btn.textContent = "🎵 Music: On";
+        playChime();
+        timer = setInterval(playChime, 950);
+      } else {
+        playing = false;
+        btn.textContent = "🎵 Music: Off";
+        clearInterval(timer);
+      }
+    }
+  </script>
+</body>
+</html>
