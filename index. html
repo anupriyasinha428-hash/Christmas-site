@@ -403,6 +403,16 @@
         clearInterval(timer);
       }
     }
+    function unlock() {
+  const input = document.getElementById("passInput").value.trim();
+  const hint = document.getElementById("lockHint");
+  if (input === "1225") {
+    document.getElementById("s0").classList.remove("active");
+    document.getElementById("s1").classList.add("active");
+  } else if (hint) {
+    hint.textContent = "Wrong passcode, try again.";
+  }
+}
   </script>
 </body>
 </html>
